@@ -37,3 +37,9 @@ export const SEO_TITLE = "HACKED — Hackathon Operating System";
 export const SEO_DESCRIPTION =
   "Plan, build, submit and learn from every hackathon with HACKED.";
 export const SEO_OG_IMAGE = "/images/og-image.png";
+export const SITE_URL = "https://hacked-v1.vercel.app"; // update with your actual Vercel URL
+
+// Google Search Console verification
+// Replace with your actual content value from:
+// search.google.com/search-console → Add Property → HTML tag
+export const GOOGLE_SITE_VERIFICATION = "REPLACE_WITH_GOOGLE_VERIFICATION_CODE";
