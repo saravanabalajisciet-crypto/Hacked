@@ -2,7 +2,6 @@ import {
   PRODUCT_NAME,
   PRODUCT_TAGLINE,
   PRODUCT_DESCRIPTION,
-  NOTION_TEMPLATE_URL,
 } from "@/lib/config";
 
 export default function Hero() {
@@ -51,12 +50,10 @@ export default function Hero() {
         {/* CTAs */}
         <div className="flex flex-col sm:flex-row gap-4 mt-2">
           <a
-            href={NOTION_TEMPLATE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#get"
             className="inline-flex items-center justify-center px-7 py-3.5 bg-white text-zinc-950 text-sm font-bold rounded-xl hover:bg-zinc-100 transition-all duration-200 shadow-lg hover:shadow-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
-            Get HACKED
+            Get HACKED — ₹49
           </a>
           <a
             href="#journey"
@@ -163,12 +160,10 @@ export default function Hero() {
                 🔒 Full template unlocks after purchase
               </span>
               <a
-                href={NOTION_TEMPLATE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="#get"
                 className="text-xs font-semibold text-white bg-zinc-700 hover:bg-zinc-600 px-3 py-1.5 rounded-lg transition-colors"
               >
-                Preview →
+                Get HACKED →
               </a>
             </div>
 

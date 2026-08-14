@@ -1,5 +1,3 @@
-import { NOTION_TEMPLATE_URL } from "@/lib/config";
-
 export default function FinalCTA() {
   return (
     <section
@@ -16,18 +14,16 @@ export default function FinalCTA() {
           Starts Here.
         </h2>
         <p className="text-zinc-500 text-base max-w-lg leading-relaxed">
-          Stop going in without a system. HACKED V1 gives you the structure to
+          Stop going in without a system. HACKED gives you the structure to
           build fast, stay aligned, and submit confidently.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 mt-2">
           <a
-            href={NOTION_TEMPLATE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#get"
             className="inline-flex items-center justify-center px-8 py-4 bg-white text-zinc-950 text-sm font-bold rounded-xl hover:bg-zinc-100 transition-all duration-200 shadow-lg shadow-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
-            Get HACKED V1
+            Get HACKED — ₹49
           </a>
           <a
             href="#journey"

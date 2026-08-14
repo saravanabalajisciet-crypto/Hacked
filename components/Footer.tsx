@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PRODUCT_NAME, NOTION_TEMPLATE_URL, SOCIAL_LINKS } from "@/lib/config";
+import { PRODUCT_NAME, SOCIAL_LINKS } from "@/lib/config";
 
 const footerLinks = [
   { href: "/", label: "Home" },
@@ -45,12 +45,10 @@ export default function Footer() {
               ))}
               <li>
                 <a
-                  href={NOTION_TEMPLATE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#get"
                   className="text-sm text-zinc-500 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 rounded"
                 >
-                  Get HACKED V1
+                  Get HACKED
                 </a>
               </li>
             </ul>

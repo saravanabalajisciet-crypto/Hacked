@@ -1,12 +1,84 @@
-import {
-  PRODUCT_NAME,
-  PRODUCT_PRICE,
-  NOTION_TEMPLATE_URL,
-  GPAY_NUMBER,
-  GPAY_NAME,
-} from "@/lib/config";
+"use client";
+
+import { useState } from "react";
+import { PRODUCT_NAME, PRODUCT_PRICE } from "@/lib/config";
+
+declare global {
+  interface Window {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    Razorpay: any;
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 export default function GetIt() {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleBuy = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      // Load Razorpay script
+      const loaded = await loadRazorpayScript();
+      if (!loaded) throw new Error("Failed to load payment gateway. Please try again.");
+
+      // Create order server-side
+      const orderRes = await fetch("/api/payment/create-order", { method: "POST" });
+      const orderData = await orderRes.json();
+      if (!orderRes.ok) throw new Error(orderData.error || "Could not create order.");
+
+      // Open Razorpay checkout
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: "HACKED",
+        description: "Hackathon Operating System",
+        order_id: orderData.orderId,
+        prefill: { name: "", email: "", contact: "" },
+        theme: { color: "#ffffff" },
+        handler: async (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          // Redirect to checkout success page with payment details
+          const params = new URLSearchParams({
+            order_id: response.razorpay_order_id,
+            payment_id: response.razorpay_payment_id,
+            signature: response.razorpay_signature,
+          });
+          window.location.href = `/checkout/success?${params.toString()}`;
+        },
+        modal: {
+          ondismiss: () => setLoading(false),
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on("payment.failed", () => {
+        setError("Payment failed. Please try again.");
+        setLoading(false);
+      });
+      rzp.open();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setLoading(false);
+    }
+  };
+
   return (
     <section
       id="get"
@@ -31,119 +103,59 @@ export default function GetIt() {
           </p>
         </div>
 
-        {/* Pricing + Payment layout */}
-        <div className="grid md:grid-cols-2 gap-8 items-start">
-          {/* Pricing card */}
-          <div className="flex flex-col gap-6 p-8 rounded-2xl bg-zinc-900 border border-zinc-800">
-            <div className="flex flex-col gap-2">
-              <span className="text-xs font-semibold tracking-widest text-zinc-500 uppercase">
-                Price
-              </span>
-              <span className="text-4xl font-black text-white">
-                {PRODUCT_PRICE}
-              </span>
-            </div>
-
-            <ul className="flex flex-col gap-3" aria-label="Included in HACKED V1">
-              {[
-                "Complete Notion Hackathon OS",
-                "Hackathon Planning System",
-                "Idea Validation Framework",
-                "Team Organization Tools",
-                "Project & Submission Tracker",
-                "Pitch Preparation Guide",
-                "Post-Hackathon Reflection",
-                "Lifetime access after purchase",
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm text-zinc-400">
-                  <svg
-                    className="w-4 h-4 text-green-400 mt-0.5 shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                  {item}
-                </li>
-              ))}
-            </ul>
-
-            <a
-              href={NOTION_TEMPLATE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-flex items-center justify-center w-full px-6 py-3.5 bg-white text-zinc-950 text-sm font-bold rounded-xl hover:bg-zinc-100 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              Get HACKED V1
-            </a>
+        {/* Pricing card */}
+        <div className="max-w-md mx-auto flex flex-col gap-6 p-8 rounded-2xl bg-zinc-900 border border-zinc-800">
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-semibold tracking-widest text-zinc-500 uppercase">
+              One-time price
+            </span>
+            <span className="text-5xl font-black text-white">{PRODUCT_PRICE}</span>
+            <span className="text-zinc-500 text-sm">Lifetime access</span>
           </div>
 
-          {/* GPay payment card */}
-          <div className="flex flex-col gap-5 p-8 rounded-2xl bg-zinc-900 border border-zinc-800">
-            <div className="flex flex-col gap-1">
-              <span className="text-xs font-semibold tracking-widest text-zinc-500 uppercase">
-                Pay via GPay
-              </span>
-              <h3 className="text-lg font-bold text-white">Send Payment</h3>
-              <p className="text-sm text-zinc-500">
-                Pay directly using Google Pay to the number below.
-              </p>
-            </div>
-
-            {/* GPay number display */}
-            <div className="flex flex-col gap-3 p-5 rounded-2xl bg-zinc-800 border border-zinc-700">
-              {/* GPay icon + label */}
-              <div className="flex items-center gap-3">
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center text-xl font-black text-white shrink-0"
-                  style={{ background: "linear-gradient(135deg, #4285F4, #34A853, #FBBC05, #EA4335)" }}
+          <ul className="flex flex-col gap-3" aria-label="Included in HACKED">
+            {[
+              "Complete Notion Hackathon OS",
+              "Hackathon Planning System",
+              "Idea Validation Framework",
+              "Team Organization Tools",
+              "Project & Submission Tracker",
+              "Pitch Preparation Guide",
+              "Post-Hackathon Reflection",
+              "Instant access after payment",
+            ].map((item) => (
+              <li key={item} className="flex items-start gap-3 text-sm text-zinc-400">
+                <svg
+                  className="w-4 h-4 text-green-400 mt-0.5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
                   aria-hidden="true"
                 >
-                  G
-                </div>
-                <div>
-                  <p className="text-xs text-zinc-500 font-medium">Google Pay</p>
-                  <p className="text-white text-sm font-semibold">{GPAY_NAME}</p>
-                </div>
-              </div>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+                {item}
+              </li>
+            ))}
+          </ul>
 
-              {/* Phone number — large and easy to copy */}
-              <div className="flex flex-col gap-1 mt-1">
-                <p className="text-xs text-zinc-600 uppercase tracking-wider font-medium">
-                  GPay Number
-                </p>
-                <p
-                  className="text-3xl font-black text-white tracking-widest select-all"
-                  aria-label={`GPay number: ${GPAY_NUMBER}`}
-                >
-                  {GPAY_NUMBER}
-                </p>
-                <p className="text-xs text-zinc-600">Tap and hold to copy</p>
-              </div>
-            </div>
-
-            <p className="text-xs text-zinc-600 leading-relaxed">
-              After payment, send a screenshot to our Instagram or LinkedIn with
-              your email — we will share the HACKED V1 Notion template link
-              within 24 hours.
+          {error && (
+            <p className="text-sm text-red-400 bg-red-950/40 border border-red-800 rounded-xl px-4 py-3">
+              {error}
             </p>
+          )}
 
-            {/* Safety note */}
-            <div className="p-3 rounded-xl bg-zinc-800/60 border border-zinc-700/60">
-              <p className="text-xs text-zinc-500 leading-relaxed">
-                <strong className="text-zinc-400">Note:</strong> Only send
-                payment to the number shown above. Never share your UPI PIN,
-                card number, or banking password with anyone.
-              </p>
-            </div>
-          </div>
+          <button
+            onClick={handleBuy}
+            disabled={loading}
+            className="w-full py-4 bg-white text-zinc-950 text-sm font-black rounded-xl hover:bg-zinc-100 transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            {loading ? "Opening payment…" : `Get HACKED — ${PRODUCT_PRICE}`}
+          </button>
+
+          <p className="text-xs text-zinc-600 text-center">
+            Secure payment via Razorpay · UPI · Cards · NetBanking
+          </p>
         </div>
       </div>
     </section>

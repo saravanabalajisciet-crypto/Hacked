@@ -9,8 +9,10 @@ export const PRODUCT_TAGLINE = "Built from 21 Hackathons.";
 export const PRODUCT_DESCRIPTION =
   "Your complete Hackathon Operating System — from idea to submission.";
 
-// Notion template link
-export const NOTION_TEMPLATE_URL = "https://noiseless-gallimimus-039.notion.site/HACKED-Hackathon-operating-System-3ba960597e818069aa26d41b4668cda6?source=copy_link";
+// Notion template link is SERVER-ONLY.
+// It lives in process.env.NOTION_TEMPLATE_URL via .env.local
+// It must NEVER be imported into client components.
+// See lib/server-config.ts for server-side access.
 
 // Pricing
 export const PRODUCT_PRICE = "₹49";

@@ -1,5 +1,3 @@
-import { NOTION_TEMPLATE_URL } from "@/lib/config";
-
 export default function NotionPreview() {
   return (
     <section
@@ -117,12 +115,10 @@ export default function NotionPreview() {
               🔒 Full template unlocks after purchase
             </span>
             <a
-              href={NOTION_TEMPLATE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#get"
               className="text-xs font-semibold text-white bg-zinc-700 hover:bg-zinc-600 px-3 py-1.5 rounded-lg transition-colors"
             >
-              Preview →
+              Get HACKED →
             </a>
           </div>
         </div>
@@ -130,15 +126,10 @@ export default function NotionPreview() {
         {/* CTA button */}
         <div className="flex justify-center mt-10">
           <a
-            href={NOTION_TEMPLATE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#get"
             className="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-zinc-950 text-sm font-bold rounded-xl hover:bg-zinc-100 transition-all duration-200 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
-            Explore HACKED
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-            </svg>
+            Get HACKED — ₹49
           </a>
         </div>
       </div>

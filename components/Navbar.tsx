@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { PRODUCT_NAME, NOTION_TEMPLATE_URL } from "@/lib/config";
+import { PRODUCT_NAME } from "@/lib/config";
 
 const navLinks = [
-  { href: "#product", label: "Product" },
-  { href: "#journey", label: "Journey" },
+  { href: "#product",      label: "Product" },
+  { href: "#journey",      label: "Journey" },
   { href: "#achievements", label: "Achievements" },
-  { href: "#get", label: "Get It" },
+  { href: "#get",          label: "Get It" },
+  { href: "/dashboard",    label: "Dashboard" },
 ];
 
 export default function Navbar() {
@@ -44,12 +45,10 @@ export default function Navbar() {
 
         {/* CTA */}
         <a
-          href={NOTION_TEMPLATE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
+          href="#get"
           className="hidden md:inline-flex items-center px-4 py-2 bg-white text-zinc-950 text-sm font-semibold rounded-lg hover:bg-zinc-100 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
-          Get HACKED V1
+          Get HACKED — ₹49
         </a>
 
         {/* Mobile hamburger */}
@@ -111,12 +110,10 @@ export default function Navbar() {
             ))}
           </ul>
           <a
-            href={NOTION_TEMPLATE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#get"
             className="mt-4 block w-full text-center px-4 py-3 bg-white text-zinc-950 text-sm font-semibold rounded-lg"
           >
-            Get HACKED V1
+            Get HACKED — ₹49
           </a>
         </div>
       )}

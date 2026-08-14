@@ -2,7 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 
+// Upload API is for local development only.
+// On Vercel (production), the filesystem is read-only — this route is disabled.
 export async function POST(req: NextRequest) {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { error: "Upload not available in production." },
+      { status: 403 }
+    );
+  }
   try {
     const formData = await req.formData();
     const slot = formData.get("slot") as string;
@@ -32,7 +40,7 @@ export async function POST(req: NextRequest) {
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-    const absPath = path.join(process.cwd(), relPath);
+    const absPath = path.join(/*turbopackIgnore: true*/ process.cwd(), relPath);
 
     // ensure directory exists
     await mkdir(path.dirname(absPath), { recursive: true });
