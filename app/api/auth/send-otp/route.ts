@@ -1,6 +1,7 @@
 /**
  * POST /api/auth/send-otp
- * Sends OTP to customer email via Supabase Auth.
+ * Sends a magic link to customer email.
+ * Customer clicks link → /auth/callback → /dashboard
  */
 import { NextRequest, NextResponse } from "next/server";
 import { createAnonClient } from "@/lib/supabase/server";
@@ -13,20 +14,30 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Valid email required" }, { status: 400 });
     }
 
-    const supabase = createAnonClient();
+    const supabase  = createAnonClient();
+    const siteUrl   = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+    const redirectTo = `${siteUrl}/auth/callback`;
+
     const { error } = await supabase.auth.signInWithOtp({
       email: email.toLowerCase().trim(),
       options: {
         shouldCreateUser: true,
+        emailRedirectTo:  redirectTo,
       },
     });
 
     if (error) {
-      console.error("OTP send error:", error);
-      return NextResponse.json({ error: "Failed to send OTP" }, { status: 500 });
+      console.error("Magic link error:", error.message);
+      if (error.status === 429) {
+        return NextResponse.json(
+          { error: "Too many attempts. Please wait a few minutes." },
+          { status: 429 }
+        );
+      }
+      return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true, message: "OTP sent to your email." });
+    return NextResponse.json({ success: true });
   } catch (err) {
     console.error("send-otp error:", err);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
